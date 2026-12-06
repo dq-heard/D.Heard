@@ -4,7 +4,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "vars": {
-    "ALLOWED_ORIGINS": "https://dqheard.com,https://YOUR_PROJECT.workers.dev,http://localhost:4321",
+    "ALLOWED_ORIGINS": "https://dqheard.com,https://portfolio.dq-heard.workers.dev,http://localhost:4321",
     "TO_EMAIL": "dqheard.dev@gmail.com",
     "FROM_EMAIL": "Portfolio Contact <contact@dqheard.com>",
   },

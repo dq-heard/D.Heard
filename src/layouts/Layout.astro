@@ -7,6 +7,10 @@ import "@fontsource-variable/oswald";
 import "@fontsource-variable/big-shoulders-stencil";
 import "@fontsource/beth-ellen";
 
+import bodyFont from "@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2?url";
+import displayFont from "@fontsource-variable/big-shoulders-stencil/files/big-shoulders-stencil-latin-wght-normal.woff2?url";
+import signatureFont from "@fontsource/beth-ellen/files/beth-ellen-latin-400-normal.woff2?url";
+
 import SideNav from "@/components/layout/SideNav.astro";
 import EffectsLayer from "@/components/layout/EffectsLayer.astro";
 import ThemeToggle from "@/components/layout/ThemeToggle";
@@ -25,6 +29,38 @@ const { title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <style is:inline>
+      html {
+        background: #0e1114;
+        color-scheme: dark;
+      }
+      html.light-mode {
+        background: #eef1f4;
+        color-scheme: light;
+      }
+    </style>
+    <link
+      rel="preload"
+      href={bodyFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={displayFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={signatureFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <Seo title={title} description={description} />
 
     <!-- Runs before paint so there's no theme flash. Dark is the default. -->
