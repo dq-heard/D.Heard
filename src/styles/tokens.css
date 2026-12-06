@@ -1,0 +1,120 @@
+/* tokens.css: dark is the default (:root). Light is the secondary theme (.light-mode on <html>).
+   Targets WCAG 2.x AAA contrast (1.4.6): 7:1 for text, 4.5:1 for large text (24px+, or 18.66px+ bold),
+   3:1 for non-text (borders that identify controls, focus rings).
+   Ratios are the WORST case across the three surfaces each mode uses. Re-verify in your audit.
+
+   Rules of thumb
+   - --primary / --secondary are the BRIGHT brand colors: fills, glows, particles, canvases.
+     Canvases read these via cssColor(), so keep the names. Same value in both modes.
+   - Text on an orange or blue fill is --on-primary / --on-secondary (dark). White fails on both.
+   - Orange or blue as TEXT uses the -text tokens (small text) or --primary-display (large text).
+*/
+
+:root {
+  color-scheme: dark;
+
+  /* Brand */
+  --primary: #ff8200;
+  --primary-light: #ffa94d;
+  --secondary: #5ab3f2;
+  --secondary-light: #8ccbf7;
+  --on-primary: #14100a; /* 7.6:1 on #ff8200, 10.0 on #ffa94d */
+  --on-secondary: #0e1114; /* 8.3:1 on #5ab3f2 */
+
+  /* UI Aliases */
+  --primary-fill: var(--primary);
+  --on-primary-fill: var(--on-primary);
+  --primary-fill-hover: var(--primary-light);
+  --accent-rail: var(--primary);
+
+  /* Accent text */
+  --primary-text: #ff9a3c; /* 7.6:1 worst (on #1d2229) */
+  --primary-display: #ff8200; /* large text: 6.4:1 worst */
+  --secondary-text: #6fbff5; /* 8.0:1 worst */
+  --link: #6fbff5;
+  --link-hover: #8ccbf7; /* 9.1:1 worst */
+  --focus-ring: #8ccbf7; /* 9.1:1 worst */
+
+  /* Surfaces */
+  --bg-primary: #0e1114;
+  --bg-secondary: #161a1f;
+  --bg-card: rgba(29, 34, 41, 0.5);
+  --glass-background: rgba(22, 26, 31, 0.7);
+  --glass-border: rgba(242, 244, 246, 0.1); /* decorative */
+  --border-strong: #66727e; /* 3.3:1 worst: inputs, essential control borders */
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+  --box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+  --focus-shadow: rgba(140, 203, 247, 0.4);
+
+  /* Text */
+  --text-primary: #f2f4f6; /* 14.5:1 worst */
+  --text-secondary: #b8c0c8; /* 8.7:1 worst */
+  --text-muted: #a8b2bc; /* 7.4:1 worst */
+
+  /* Orange tints (decorative) */
+  --glass-alt-light: rgba(255, 130, 0, 0.1);
+  --glass-alt-mid: rgba(255, 130, 0, 0.2);
+  --glass-alt-dark: rgba(255, 130, 0, 0.3);
+
+  /* Bricks: data-URI SVGs can't read var(), so each mode gets its own image */
+  --brick-image: url("data:image/svg+xml,%3Csvg width='42' height='44' viewBox='0 0 42 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23aab4bf' fill-opacity='0.05'%3E%3Cpath d='M0 0h42v44H0V0zm1 1h40v20H1V1zM0 23h20v20H0V23zm22 0h20v20H22V23z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+
+  --nav-halo:
+    0 0 12px rgba(90, 179, 242, 0.35), 0 0 32px rgba(90, 179, 242, 0.2);
+
+  --transition: all 0.3s ease;
+  --border-radius: 15px;
+}
+
+.light-mode {
+  color-scheme: light;
+
+  /* UI Aliases */
+  --primary-fill: #873f00; /* white text: about 7.7:1 */
+  --on-primary-fill: #ffffff;
+  --primary-fill-hover: #6b3000; /* white text: about 10:1 */
+
+  /* Accent text (darker steps so small text clears 7:1 on pale surfaces) */
+  --primary-text: #733600; /* 7.4:1 worst (on #e1e6eb) */
+  --primary-display: #9a4a00; /* large text: 5.0:1 worst */
+  --secondary-text: #124a7d; /* 7.3:1 worst */
+  --link: #124a7d;
+  --link-hover: #0f4272; /* 8.2:1 worst */
+  --focus-ring: #124a7d;
+  --accent-rail: var(--primary-display);
+
+  /* Surfaces */
+  --bg-primary: #eef1f4;
+  --bg-secondary: #e1e6eb;
+  --bg-card: rgba(255, 255, 255, 0.35);
+  --glass-background: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(26, 31, 37, 0.12);
+  --border-strong: #68737e; /* 3.9:1 worst */
+  --glass-shadow: rgba(14, 17, 20, 0.08);
+  --box-shadow: 0 8px 32px 0 rgba(14, 17, 20, 0.14);
+  --focus-shadow: rgba(18, 74, 125, 0.35);
+
+  /* Text */
+  --text-primary: #1a1f25; /* 13.2:1 worst */
+  --text-secondary: #2f3943; /* 9.4:1 worst */
+  --text-muted: #3e4852; /* 7.4:1 worst */
+
+  --brick-image: url("data:image/svg+xml,%3Csvg width='42' height='44' viewBox='0 0 42 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%238a96a3' fill-opacity='0.22'%3E%3Cpath d='M0 0h42v44H0V0zm1 1h40v20H1V1zM0 23h20v20H0V23zm22 0h20v20H22V23z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+
+  --nav-halo:
+    0 0 6px rgba(255, 255, 255, 0.95), 0 0 16px rgba(255, 255, 255, 0.85),
+    0 0 32px rgba(255, 255, 255, 0.65), 0 0 64px rgba(255, 255, 255, 0.45);
+}
+
+/* Usage notes
+     body        { background-color: var(--bg-primary); background-image: var(--brick-image); }
+     a           { color: var(--link); }
+     h2 gradient { linear-gradient(to right, var(--primary-display), var(--secondary-text)); }
+                 (both ends pass in both modes; the blend between them is never lighter than the weaker end)
+     .btn-fill   { background: var(--primary); color: var(--on-primary); }
+     .btn-fill:hover { background: var(--primary-light); }
+     :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+                    (an outline survives forced-colors mode; box-shadow alone doesn't)
+     inputs/borders that identify a control: var(--border-strong)
+     Check hover, focus, active and disabled states separately; AAA applies to each state's text.
+  */

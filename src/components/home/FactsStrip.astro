@@ -1,0 +1,89 @@
+---
+import { sanityClient } from "sanity:client";
+
+const settings = await sanityClient.fetch(
+  `*[_id == "siteSettings"][0]{ location }`
+);
+
+const facts = [
+  { label: "Based In", value: settings?.location ?? "Nashville, TN" },
+  { label: "Freelancing", value: "Since 2023" },
+  { label: "Background", value: "Self-Taught" },
+];
+---
+
+<div class="glass-card facts-strip">
+  <dl class="facts">
+    {
+      facts.map((f) => (
+        <div class="fact">
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>
+
+<style is:global>
+  .facts-strip {
+    flex: 1; /* fills the space under the intro card, beside the proof card */
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .facts {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 0;
+    margin: 0;
+  }
+
+  .fact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-inline: 1rem;
+    border-left: 1px solid var(--glass-border);
+  }
+
+  .fact:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .fact dt {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .fact dd {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--primary-display);
+  }
+
+  @media (max-width: 700px) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
+
+    .fact {
+      padding-inline: 0;
+      border-left: 0;
+    }
+
+    .fact + .fact {
+      padding-top: 1rem;
+      border-top: 1px solid var(--glass-border);
+    }
+  }
+</style>

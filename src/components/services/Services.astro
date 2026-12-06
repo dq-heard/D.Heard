@@ -1,0 +1,142 @@
+---
+import { sanityClient } from "sanity:client";
+import GlassCard from "@/components/ui/GlassCard.astro";
+import { DynamicIcon } from "@/components/ui/DynamicIcon";
+import { FaGaugeHigh, FaHammer } from "react-icons/fa6";
+import {
+  BsEnvelopePaperFill,
+  BsShieldFillCheck,
+  BsStars,
+} from "react-icons/bs";
+import "@/styles/services.css";
+
+// Solid icons by slug, mixed from two packs.
+const icons: Record<string, any> = {
+  "tune-up": FaGaugeHigh,
+  rebuild: FaHammer,
+  campaign: BsEnvelopePaperFill,
+  "care-plan": BsShieldFillCheck,
+};
+
+const services = await sanityClient.fetch(`
+  *[_type == "services"] | order(order asc) {
+    _id,
+    title,
+    "slug": slug.current,
+    summary,
+    deliverables,
+    startingPrice,
+    popular,
+    addon
+  }
+`);
+
+const tiers = services.filter((s: any) => !s.addon);
+const addons = services.filter((s: any) => s.addon);
+---
+
+<section
+  id="services"
+  class="site-section site-section--full"
+  aria-labelledby="services-heading"
+>
+  <div class="container">
+    <GlassCard as="div" tilt={false}>
+      <h2 id="services-heading" class="section-title">
+        <DynamicIcon name="BsGridFill" />
+        Services
+      </h2>
+
+      <div class="section-content">
+        <p class="services-intro">
+          Every project is quoted after a short conversation about what you
+          need.
+        </p>
+
+        {tiers.length === 0 && <p>Services are on the way.</p>}
+
+        <ul class="services-grid" role="list">
+          {
+            tiers.map((s: any) => (
+              <li class:list={{ "has-flag": s.popular }}>
+                {s.popular && <p class="service-flag">Best Starting Point</p>}
+                <article
+                  class:list={[
+                    "service-card glass-inner-card",
+                    { "is-popular": s.popular },
+                  ]}
+                  data-tilt
+                  aria-labelledby={`service-${s.slug}`}
+                >
+                  <h3 id={`service-${s.slug}`} class="service-card__title">
+                    {(() => {
+                      const Icon = icons[s.slug] ?? BsStars;
+                      return <Icon aria-hidden="true" />;
+                    })()}
+                    {s.title}
+                  </h3>
+
+                  {s.summary && (
+                    <p class="service-card__summary">{s.summary}</p>
+                  )}
+
+                  {s.deliverables?.length > 0 && (
+                    <ul class="service-card__list" role="list">
+                      {s.deliverables.map((d: string) => (
+                        <li>{d}</li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div class="service-card__footer">
+                    {s.startingPrice && (
+                      <p class="service-card__price">
+                        Starting at <strong>{s.startingPrice}</strong>
+                      </p>
+                    )}
+
+                    <a
+                      href="#contact"
+                      data-service={s.slug}
+                      class="button-surface glass-button"
+                    >
+                      Ask About {s.title}
+                    </a>
+                  </div>
+                </article>
+              </li>
+            ))
+          }
+        </ul>
+
+        {
+          addons.map((s: any) => (
+            <aside
+              class="service-addon glass-inner-card"
+              aria-labelledby={`service-${s.slug}`}
+            >
+              <div class="service-addon__text">
+                <p class="service-addon__label">Optional Add-On</p>
+                <h3 id={`service-${s.slug}`} class="service-addon__title">
+                  {(() => {
+                    const Icon = icons[s.slug] ?? BsShieldFillCheck;
+                    return <Icon aria-hidden="true" />;
+                  })()}
+                  {s.title}
+                </h3>
+                {s.summary && <p class="service-addon__summary">{s.summary}</p>}
+              </div>
+              <a
+                href="#contact"
+                data-service={s.slug}
+                class="button-surface glass-button"
+              >
+                Ask About {s.title}
+              </a>
+            </aside>
+          ))
+        }
+      </div>
+    </GlassCard>
+  </div>
+</section>

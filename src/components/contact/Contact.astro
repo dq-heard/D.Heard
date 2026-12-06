@@ -1,0 +1,373 @@
+---
+import { sanityClient } from "sanity:client";
+import GlassCard from "@/components/ui/GlassCard.astro";
+import { DynamicIcon } from "@/components/ui/DynamicIcon";
+import SocialLinks from "@/components/layout/SocialLinks.astro";
+import { socialIcons, fallbackSocialIcon } from "@/config/socials";
+import {
+  BsSendFill,
+  BsEnvelopeFill,
+  BsGeoAltFill,
+  BsCalendarCheckFill,
+} from "react-icons/bs";
+import "@/styles/contact.css";
+
+const [settings, services] = await Promise.all([
+  sanityClient.fetch(
+    `*[_id == "siteSettings"][0]{ email, location, bookingUrl, socials[]{ platform, label, url } }`
+  ),
+  sanityClient.fetch(
+    `*[_type == "services"] | order(order asc){ title, "slug": slug.current }`
+  ),
+]);
+
+const email: string | undefined = settings?.email;
+const location: string | undefined = settings?.location;
+const bookingUrl: string | undefined = settings?.bookingUrl;
+
+const socials = (settings?.socials ?? [])
+  .filter((s: any) => s?.url)
+  .map((s: any) => {
+    const key = (s.platform ?? "").toLowerCase();
+    return {
+      label: s.label ?? s.platform,
+      url: s.url,
+      icon:
+        socialIcons[key] ??
+        (s.platform?.startsWith("Bs") ? s.platform : fallbackSocialIcon),
+    };
+  });
+
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? "";
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
+---
+
+<section
+  id="contact"
+  class="site-section site-section--full"
+  aria-labelledby="contact-heading"
+>
+  <div class="container">
+    <GlassCard as="div" tilt={false}>
+      <h2 id="contact-heading" class="section-title">
+        <DynamicIcon name="BsEnvelopeFill" />
+        Contact
+      </h2>
+
+      <div class="section-content">
+        <p class="contact-intro">
+          Have a project in mind? I'd love to hear about it.
+        </p>
+
+        <div class="contact-grid">
+          <div class="contact-info">
+            {
+              bookingUrl && (
+                <div class="contact-card glass-inner-card">
+                  <span class="contact-card__icon" aria-hidden="true">
+                    <BsCalendarCheckFill />
+                  </span>
+                  <div>
+                    <h3>Book a Call</h3>
+                    <a href={bookingUrl} target="_blank" rel="noreferrer">
+                      Pick a Time
+                      <span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </div>
+                </div>
+              )
+            }
+
+            {
+              email && (
+                <div class="contact-card glass-inner-card">
+                  <span class="contact-card__icon" aria-hidden="true">
+                    <BsEnvelopeFill />
+                  </span>
+                  <div>
+                    <h3>E-mail</h3>
+                    <a href={`mailto:${email}`}>Get in Touch</a>
+                  </div>
+                </div>
+              )
+            }
+
+            {
+              location && (
+                <div class="contact-card glass-inner-card">
+                  <span class="contact-card__icon" aria-hidden="true">
+                    <BsGeoAltFill />
+                  </span>
+                  <div>
+                    <h3>Location</h3>
+                    <p>{location}</p>
+                  </div>
+                </div>
+              )
+            }
+
+            {
+              socials.length > 0 && (
+                <div class="contact-card contact-card--social glass-inner-card">
+                  <h3>Connect With Me</h3>
+                  <SocialLinks items={socials} />
+                </div>
+              )
+            }
+          </div>
+
+          <form
+            id="contact-form"
+            class="contact-form glass-inner-card"
+            novalidate
+            data-endpoint={endpoint}
+            aria-labelledby="contact-form-heading"
+          >
+            <h3 id="contact-form-heading">Send Me a Message</h3>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="contact-name">Name</label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  required
+                  data-label="name"
+                  aria-describedby="contact-name-error"
+                />
+                <p id="contact-name-error" class="form-error"></p>
+              </div>
+              <div class="form-field">
+                <label for="contact-email">E-mail Address</label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  data-label="e-mail address"
+                  aria-describedby="contact-email-error"
+                />
+                <p id="contact-email-error" class="form-error"></p>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="contact-subject">Subject Line</label>
+                <input
+                  id="contact-subject"
+                  name="subject"
+                  type="text"
+                  required
+                  data-label="subject"
+                  aria-describedby="contact-subject-error"
+                />
+                <p id="contact-subject-error" class="form-error"></p>
+              </div>
+              <div class="form-field">
+                <label for="contact-service">Service (Optional)</label>
+                <select id="contact-service" name="service">
+                  <option value="">Not sure yet</option>
+                  {
+                    services.map((s: any) => (
+                      <option value={s.slug}>{s.title}</option>
+                    ))
+                  }
+                  <option value="other">Something else</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="contact-message">Message</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="5"
+                required
+                data-label="message"
+                aria-describedby="contact-message-error"
+                placeholder="Tell me about your project and timeline."
+              ></textarea>
+              <p id="contact-message-error" class="form-error"></p>
+            </div>
+
+            <!-- Honeypot: hidden from people and screen readers, bots fill it in -->
+            <div class="form-hp" aria-hidden="true">
+              <label for="contact-nickname">Nickname</label>
+              <input
+                id="contact-nickname"
+                name="nickname"
+                type="text"
+                tabindex="-1"
+                autocomplete="off"
+              />
+            </div>
+
+            {
+              turnstileKey && (
+                <div class="cf-turnstile" data-sitekey={turnstileKey} />
+              )
+            }
+
+            <div class="form-footer">
+              <button type="submit" class="button-surface glass-button">
+                Send Message
+                <BsSendFill aria-hidden="true" />
+              </button>
+              <p class="form-note">Your info is only used to reply to you.</p>
+            </div>
+
+            <p id="contact-status" class="form-status" role="status"></p>
+          </form>
+        </div>
+
+        <div class="contact-map">
+          <iframe
+            title={`Map of ${location ?? "Nashville, TN"}`}
+            src={`https://www.google.com/maps?q=${encodeURIComponent(location ?? "Nashville, TN")}&output=embed`}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen></iframe>
+          {
+            location && (
+              <p class="contact-map__label">
+                <BsGeoAltFill aria-hidden="true" /> {location}
+              </p>
+            )
+          }
+        </div>
+      </div>
+    </GlassCard>
+  </div>
+</section>
+
+{
+  turnstileKey && (
+    <script
+      is:inline
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      async
+      defer
+    />
+  )
+}
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contact-form");
+
+  if (form) {
+    const status = form.querySelector<HTMLElement>("#contact-status")!;
+    const submit = form.querySelector<HTMLButtonElement>(
+      "button[type=submit]"
+    )!;
+    const select = form.querySelector<HTMLSelectElement>("#contact-service")!;
+    const required = [
+      ...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        "[required]"
+      ),
+    ];
+    let sending = false;
+
+    const setError = (
+      el: HTMLInputElement | HTMLTextAreaElement,
+      message: string
+    ) => {
+      const out = form.querySelector<HTMLElement>(`#${el.id}-error`);
+      if (out) out.textContent = message ? `Error: ${message}` : "";
+      el.setAttribute("aria-invalid", message ? "true" : "false");
+    };
+
+    const check = (el: HTMLInputElement | HTMLTextAreaElement) => {
+      const label = el.dataset.label ?? "this field";
+      let message = "";
+      if (el.validity.valueMissing) message = `Please enter your ${label}.`;
+      else if (el.validity.typeMismatch)
+        message = "Please enter a valid e-mail address.";
+      setError(el, message);
+      return !message;
+    };
+
+    const say = (text: string, state: "info" | "error" | "success") => {
+      status.textContent = text;
+      status.dataset.state = state;
+    };
+
+    required.forEach((el) => {
+      el.addEventListener("blur", () => {
+        if (el.value) check(el);
+      });
+      el.addEventListener("input", () => {
+        if (el.getAttribute("aria-invalid") === "true") check(el);
+      });
+    });
+
+    // "Ask About ..." buttons in Services preselect that service
+    document
+      .querySelectorAll<HTMLAnchorElement>("a[data-service]")
+      .forEach((a) => {
+        a.addEventListener("click", () => {
+          const value = a.dataset.service ?? "";
+          if ([...select.options].some((o) => o.value === value))
+            select.value = value;
+        });
+      });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (sending) return;
+
+      const results = required.map(check);
+      if (results.includes(false)) {
+        say("Please fix the highlighted fields.", "error");
+        required[results.indexOf(false)].focus();
+        return;
+      }
+
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      // A filled honeypot means a bot: act like it worked and send nothing
+      if (data.nickname) {
+        say("Thanks! Your message is on its way.", "success");
+        form.reset();
+        return;
+      }
+
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        say(
+          "The form isn't connected yet. Please e-mail me directly instead.",
+          "error"
+        );
+        return;
+      }
+
+      sending = true;
+      submit.setAttribute("aria-disabled", "true");
+      say("Sending...", "info");
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        say("Thanks! Your message is on its way.", "success");
+        form.reset();
+      } catch {
+        say(
+          "Something went wrong. Please try again, or e-mail me directly.",
+          "error"
+        );
+      } finally {
+        sending = false;
+        submit.removeAttribute("aria-disabled");
+        (window as any).turnstile?.reset();
+      }
+    });
+  }
+</script>

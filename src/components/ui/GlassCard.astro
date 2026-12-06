@@ -1,0 +1,33 @@
+---
+// Glass card with the fog reveal and the subtle tilt (both driven by src/lib/cards.ts).
+//   <GlassCard>                      section card, reveal + tilt
+//   <GlassCard as="div" tilt={false}> large panel: reveal only
+interface Props {
+  as?: string;
+  class?: string;
+  tilt?: boolean;
+  reveal?: boolean;
+  [key: string]: unknown;
+}
+
+const {
+  as: Tag = "section",
+  class: className = "",
+  tilt = true,
+  reveal = true,
+  ...rest
+} = Astro.props;
+
+const Wrapper = reveal ? "div" : Fragment;
+const wrapperProps = reveal ? { class: "reveal-shell" } : {};
+---
+
+<Wrapper {...wrapperProps}>
+  <Tag
+    class:list={["glass-card", className]}
+    data-tilt={tilt ? "" : undefined}
+    {...rest}
+  >
+    <slot />
+  </Tag>
+</Wrapper>

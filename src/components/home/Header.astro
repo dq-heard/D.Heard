@@ -1,0 +1,141 @@
+---
+import { sanityClient } from "sanity:client";
+import { urlFor } from "@/sanity/lib/image";
+import Avatar from "./Avatar";
+import ProofCard from "./ProofCard.astro";
+import FactsStrip from "./FactsStrip.astro";
+import "@/styles/header.css";
+
+const data = await sanityClient.fetch(
+  `*[_type == "header"][0]{ role, desc, avatar }`
+);
+
+const role = data?.role;
+const desc = data?.desc;
+---
+
+<section
+  id="home"
+  class="site-section site-section--full"
+  aria-labelledby="home-heading"
+>
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-stack">
+        <div class="glass-card hero-intro">
+          <div class="avatar-slot">
+            {
+              data?.avatar && (
+                <Avatar
+                  client:only="react"
+                  src={urlFor(data.avatar).width(230).height(280).url()}
+                  alt=""
+                />
+              )
+            }
+          </div>
+
+          <div class="hero-text">
+            <h1 id="home-heading" class="hero-title">{role}</h1>
+            <p>{desc}</p>
+
+            <div class="hero-actions">
+              <a
+                href="#work"
+                class="button-surface glass-button glass-button--primary"
+                >See My Work</a
+              >
+              <a href="#contact" class="button-surface glass-button"
+                >Get in Touch</a
+              >
+            </div>
+          </div>
+        </div>
+        <FactsStrip />
+      </div>
+
+      <ProofCard />
+    </div>
+  </div>
+
+  <style>
+    .hero-grid {
+      display: grid;
+      gap: 2rem;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    .hero-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .hero-stack > .glass-card {
+      margin: 0;
+    }
+
+    /* Intro and proof sit side by side only when the content column is wide enough */
+    @media (min-width: 1280px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      }
+    }
+
+    .hero-intro {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      overflow: visible; /* the avatar's particle burst extends past the card edge */
+    }
+
+    .hero-text {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.25rem, 4vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.1;
+      background-image: linear-gradient(
+        to right,
+        var(--primary-display),
+        var(--secondary-text)
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .glass-button--primary {
+      background: var(--primary-fill);
+      border-color: var(--primary-fill);
+      color: var(--on-primary-fill);
+    }
+
+    .glass-button--primary:hover {
+      background: var(--primary-fill-hover);
+      border-color: var(--primary-fill-hover);
+      color: var(--on-primary-fill);
+    }
+
+    @media (forced-colors: active) {
+      .hero-title {
+        background: none;
+        -webkit-text-fill-color: CanvasText;
+        color: CanvasText;
+      }
+    }
+  </style>
+</section>

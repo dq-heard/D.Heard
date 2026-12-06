@@ -1,0 +1,145 @@
+---
+import { sanityClient } from "sanity:client";
+import GlassCard from "@/components/ui/GlassCard.astro";
+import { DynamicIcon } from "@/components/ui/DynamicIcon";
+import { BsFileEarmarkPdfFill, BsGithub } from "react-icons/bs";
+import "@/styles/about.css";
+
+const about = await sanityClient.fetch(`
+  *[_id == "about"][0]{
+    tagline,
+    bio,
+    approachTitle,
+    approach,
+    githubUrl,
+    "resumeUrl": resume.asset->url
+  }
+`);
+
+// ---- GitHub contribution graph (fetched at build time; hides itself if anything fails) ----
+const githubUrl: string | undefined = about?.githubUrl;
+const username = githubUrl?.replace(/\/+$/, "").split("/").pop();
+
+type Day = { date: string; count: number; level: number };
+let days: Day[] = [];
+if (username) {
+  try {
+    const res = await fetch(
+      `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
+      {
+        signal: AbortSignal.timeout(5000),
+      }
+    );
+    if (res.ok) days = (await res.json()).contributions ?? [];
+  } catch {
+    days = [];
+  }
+}
+
+const CELL = 11;
+const GAP = 3;
+const STEP = CELL + GAP;
+const offset = days.length ? new Date(`${days[0].date}T00:00:00`).getDay() : 0;
+const weeks = Math.ceil((days.length + offset) / 7);
+const graphWidth = weeks * STEP - GAP;
+const graphHeight = 7 * STEP - GAP;
+const total = days.reduce((sum, d) => sum + d.count, 0);
+---
+
+<section
+  id="about"
+  class="site-section site-section--full"
+  aria-labelledby="about-heading"
+>
+  <div class="container">
+    <GlassCard as="div" tilt={false}>
+      <h2 id="about-heading" class="section-title">
+        <DynamicIcon name="BsPersonFill" />
+        About
+      </h2>
+
+      <div class="section-content">
+        <div class="about-grid">
+          <div class="about-bio">
+            {about?.tagline && <p class="about-tagline">{about.tagline}</p>}
+
+            {about?.bio?.map((p: string) => <p>{p}</p>)}
+
+            {
+              about?.resumeUrl && (
+                <a
+                  href={`${about.resumeUrl}?dl=resume.pdf`}
+                  class="button-surface glass-button"
+                >
+                  <BsFileEarmarkPdfFill aria-hidden="true" />
+                  Download Resume (PDF)
+                </a>
+              )
+            }
+          </div>
+
+          {
+            about?.approach?.length > 0 && (
+              <div class="about-approach glass-inner-card">
+                <h3>{about.approachTitle ?? "How I Work"}</h3>
+                {about.approach.map((p: string) => (
+                  <p>{p}</p>
+                ))}
+              </div>
+            )
+          }
+        </div>
+
+        {
+          days.length > 0 && (
+            <div class="about-activity glass-inner-card">
+              <h3>GitHub Activity</h3>
+              <p class="about-activity__total">
+                {total.toLocaleString("en-US")} contributions in the last year
+                <a href={githubUrl} target="_blank" rel="noreferrer">
+                  <BsGithub aria-hidden="true" />@{username} on GitHub
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </p>
+
+              <svg
+                class="contrib-graph"
+                viewBox={`0 0 ${graphWidth} ${graphHeight}`}
+                role="img"
+                aria-label={`Contribution graph: ${total} contributions on GitHub in the last year`}
+              >
+                {days.map((d, i) => (
+                  <rect
+                    class="contrib-cell"
+                    data-level={d.level}
+                    x={Math.floor((i + offset) / 7) * STEP}
+                    y={((i + offset) % 7) * STEP}
+                    width={CELL}
+                    height={CELL}
+                    rx="2"
+                  />
+                ))}
+              </svg>
+
+              <div class="contrib-legend" aria-hidden="true">
+                <span>Less</span>
+                {[0, 1, 2, 3, 4].map((l) => (
+                  <svg width={CELL} height={CELL}>
+                    <rect
+                      class="contrib-cell"
+                      data-level={l}
+                      width={CELL}
+                      height={CELL}
+                      rx="2"
+                    />
+                  </svg>
+                ))}
+                <span>More</span>
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </GlassCard>
+  </div>
+</section>

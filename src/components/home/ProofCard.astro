@@ -1,0 +1,215 @@
+---
+import { sanityClient } from "sanity:client";
+import { BsChatQuoteFill, BsChevronLeft, BsChevronRight } from "react-icons/bs";
+
+const quotes = await sanityClient.fetch(`
+  *[_type == "proof" && featured == true] | order(order asc){ _id, quote, name, role }
+`);
+const many = quotes.length > 1;
+---
+
+{
+  quotes.length > 0 && (
+    <div
+      class="glass-card testimonial-card"
+      role="region"
+      aria-roledescription="carousel"
+      aria-labelledby="testimonial-heading"
+      data-testimonials
+    >
+      <h2 id="testimonial-heading">
+        <BsChatQuoteFill aria-hidden="true" />
+        What Clients Say
+      </h2>
+
+      <div class="testimonial-track" aria-live="polite">
+        {quotes.map((q: any, i: number) => (
+          <div
+            class:list={["testimonial", { "is-current": i === 0 }]}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${quotes.length}`}
+          >
+            <figure>
+              <blockquote>
+                <p>{q.quote}</p>
+              </blockquote>
+              <figcaption>
+                <span class="testimonial-name">{q.name}</span>
+                {q.role && <span class="testimonial-role">{q.role}</span>}
+              </figcaption>
+            </figure>
+          </div>
+        ))}
+      </div>
+
+      {many && (
+        <div class="testimonial-controls" hidden>
+          <button
+            type="button"
+            class="button-surface testimonial-btn"
+            data-dir="-1"
+            aria-label="Previous testimonial"
+          >
+            <BsChevronLeft aria-hidden="true" />
+          </button>
+          <p class="testimonial-count">1 of {quotes.length}</p>
+          <button
+            type="button"
+            class="button-surface testimonial-btn"
+            data-dir="1"
+            aria-label="Next testimonial"
+          >
+            <BsChevronRight aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+<style is:global>
+  .testimonial-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .testimonial-track {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  /* With scripting on, slides share one grid cell so the card is as tall as the longest quote
+     and never jumps when you switch. Without it, every quote just stacks. */
+  @media (scripting: enabled) {
+    .testimonial-track {
+      display: grid;
+      gap: 0;
+    }
+
+    .testimonial {
+      grid-area: 1 / 1;
+    }
+
+    .testimonial:not(.is-current) {
+      visibility: hidden;
+    }
+
+    .testimonial.is-current {
+      animation: testimonial-in 250ms ease-out;
+    }
+  }
+
+  @keyframes testimonial-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .testimonial {
+    margin: 0;
+    padding-left: 1rem;
+    border-left: 3px solid var(--accent-rail);
+  }
+
+  .testimonial figure {
+    margin: 0;
+  }
+
+  .testimonial blockquote {
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .testimonial blockquote p {
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+
+  .testimonial figcaption {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .testimonial-name {
+    font-family: var(--font-signature);
+    font-size: 1.9rem;
+    line-height: 1.2;
+    color: var(--primary-display);
+  }
+
+  .testimonial-role {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  .testimonial-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .testimonial-controls[hidden] {
+    display: none;
+  }
+
+  .testimonial-btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem; /* 44px target (WCAG AAA 2.5.5) */
+    height: 2.75rem;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .testimonial-count {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .testimonial.is-current {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  document
+    .querySelectorAll<HTMLElement>("[data-testimonials]")
+    .forEach((root) => {
+      const slides = [...root.querySelectorAll<HTMLElement>(".testimonial")];
+      const controls = root.querySelector<HTMLElement>(".testimonial-controls");
+      const count = root.querySelector<HTMLElement>(".testimonial-count");
+      if (slides.length < 2 || !controls) return;
+
+      let current = 0;
+      const show = (n: number) => {
+        current = (n + slides.length) % slides.length;
+        slides.forEach((s, i) =>
+          s.classList.toggle("is-current", i === current)
+        );
+        if (count) count.textContent = `${current + 1} of ${slides.length}`;
+      };
+
+      controls.hidden = false;
+      root
+        .querySelectorAll<HTMLButtonElement>("[data-dir]")
+        .forEach((button) => {
+          button.addEventListener("click", () =>
+            show(current + Number(button.dataset.dir))
+          );
+        });
+    });
+</script>

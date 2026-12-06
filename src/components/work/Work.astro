@@ -1,0 +1,58 @@
+---
+import { urlFor } from "@/sanity/lib/image";
+import { sanityClient } from "sanity:client";
+import { industryRank } from "@/config/industries";
+import GlassCard from "@/components/ui/GlassCard.astro";
+import { DynamicIcon } from "@/components/ui/DynamicIcon";
+import WorkBrowser from "./WorkBrowser";
+
+const raw = await sanityClient.fetch(`
+  *[_type in ["projects"] && featured == true] | order(order asc) {
+    _id,
+    title,
+    "slug": slug.current,
+    desc,
+    demo,
+    code,
+    imgUrl,
+    imgAlt,
+    industry,
+    period,
+    highlights,
+    keyDeliverable,
+    emailTemplates[]{ label, fileName }
+  }
+`);
+
+// imgUrl is a Sanity image field, so build a real URL (respects hotspot and crop).
+const projects = raw
+  .map((p: any) => ({
+    ...p,
+    imgUrl: p.imgUrl
+      ? urlFor(p.imgUrl).width(640).height(360).fit("crop").auto("format").url()
+      : undefined,
+  }))
+  .sort(
+    (a: any, b: any) =>
+      industryRank(a.industry) - industryRank(b.industry) ||
+      (a.order ?? 0) - (b.order ?? 0)
+  );
+---
+
+<section
+  id="work"
+  class="site-section site-section--full site-section--top"
+  aria-labelledby="work-heading"
+>
+  <div class="container">
+    <GlassCard as="div" tilt={false}>
+      <h2 id="work-heading" class="section-title">
+        <DynamicIcon name="BsBriefcaseFill" />
+        Selected Work
+      </h2>
+      <div class="section-content">
+        <WorkBrowser client:visible projects={projects} />
+      </div>
+    </GlassCard>
+  </div>
+</section>

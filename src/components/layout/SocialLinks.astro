@@ -1,0 +1,76 @@
+---
+import { DynamicIcon } from "@/components/ui/DynamicIcon";
+
+interface Social {
+  label: string;
+  url: string;
+  icon: string; // Bootstrap icon name, e.g. "BsGithub"
+}
+
+const { items } = Astro.props as { items: Social[] };
+---
+
+{
+  items.length > 0 && (
+    <ul class="social-row" role="list" aria-label="Social profiles">
+      {items.map((s) => {
+        const external = !s.url.startsWith("mailto:");
+        return (
+          <li>
+            <a
+              href={s.url}
+              class="social-link"
+              {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+            >
+              <DynamicIcon name={s.icon} />
+              <span class="sr-only">
+                {s.label}
+                {external ? " (opens in a new tab)" : ""}
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  )
+}
+
+<style>
+  .social-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  /* 44px targets (WCAG AAA 2.5.5) */
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    font-size: 1.4rem;
+    color: var(--primary-display);
+    transition:
+      transform 250ms ease,
+      color 250ms ease,
+      background-color 250ms ease;
+  }
+
+  .social-link:hover {
+    color: var(--secondary-text);
+    background: var(--glass-alt-light);
+    transform: translateY(-3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .social-link {
+      transition: none;
+    }
+
+    .social-link:hover {
+      transform: none;
+    }
+  }
+</style>

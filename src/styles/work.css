@@ -1,0 +1,191 @@
+/* (Work section: filters, project cards, case-study panel) */
+
+/* ---------- Filter chips ---------- */
+.work-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem; /* 44px target (WCAG AAA 2.5.5) */
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--primary-fill);
+  border-color: var(--primary-fill);
+  color: var(--on-primary-fill);
+}
+
+/* ---------- Project cards ---------- */
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.work-grid > li {
+  display: flex;
+}
+
+/* display: flex above would override the hidden attribute */
+.work-grid > li[hidden] {
+  display: none;
+}
+
+.work-grid .project-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.project-card__img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.project-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+
+.project-card__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.project-card__trigger {
+  display: inline;
+  font: inherit;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The button's pseudo-element stretches over the whole card, so any click selects it */
+.project-card__trigger::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Focus ring goes around the card, not just the title text */
+.project-card__trigger:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.project-card:has(.project-card__trigger:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.work-grid .project-card.is-selected {
+  border-color: var(--accent-rail);
+}
+
+/* ---------- Case-study panel ---------- */
+.case-study {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 0;
+}
+
+.case-study[hidden] {
+  display: none;
+}
+
+.case-study:not([hidden]) {
+  animation: case-study-in 250ms ease-out;
+}
+
+@keyframes case-study-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.case-study__date {
+  margin: 0;
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+.case-study__title {
+  margin: 0;
+}
+
+.case-study__meta {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.case-study__summary {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.case-study__highlights {
+  list-style: disc; /* a disc keeps list semantics in Safari; only "none" drops them */
+  padding-left: 1.25rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  color: var(--text-secondary);
+}
+
+.key-deliverable-note {
+  color: var(--text-primary);
+  background: var(--glass-alt-mid);
+  border-left: 3px solid var(--accent-rail);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.case-study__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-study:not([hidden]) {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .chip[aria-pressed="true"],
+  .work-grid .project-card.is-selected {
+    outline: 2px solid Highlight;
+  }
+}

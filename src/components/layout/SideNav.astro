@@ -1,0 +1,157 @@
+---
+// Desktop (992px+): sticky sidebar. Below that: off-canvas drawer opened by the bottom-right button.
+import { DynamicIcon } from "../ui/DynamicIcon";
+import { siteName, audience, navItems } from "@/config/nav";
+import { sanityClient } from "sanity:client";
+import SocialLinks from "./SocialLinks.astro";
+import { socialIcons, fallbackSocialIcon } from "@/config/socials";
+import "@/styles/layout.css";
+
+const settings = await sanityClient.fetch(
+  `*[_type == "siteSettings"][0]{ socials[]{ platform, label, url } }`
+);
+const socials = (settings?.socials ?? []).map(
+  (s: { platform: string; label: string; url: string }) => ({
+    label: s.label,
+    url: s.url,
+    icon: s.platform?.startsWith("Bs")
+      ? s.platform
+      : (socialIcons[s.platform?.toLowerCase()] ?? fallbackSocialIcon),
+  })
+);
+
+const items = navItems.filter((item) => item.enabled);
+const year = new Date().getFullYear();
+---
+
+<button
+  type="button"
+  id="menu-toggle"
+  class="menu-toggle button-surface"
+  aria-controls="site-nav"
+  aria-expanded="false"
+  data-no-burst
+>
+  <span class="menu-toggle__open" aria-hidden="true"
+    ><DynamicIcon name="BsList" /></span
+  >
+  <span class="menu-toggle__close" aria-hidden="true"
+    ><DynamicIcon name="BsX" /></span
+  >
+  <span class="sr-only">Menu</span>
+</button>
+
+<div id="nav-scrim" class="nav-scrim" hidden></div>
+
+<header id="site-nav" class="side-nav">
+  <a href="#home" class="wordmark">{siteName}</a>
+
+  <ul class="audience" role="list" aria-label="Focus areas">
+    {audience.map((item) => <li>{item}</li>)}
+  </ul>
+
+  <nav aria-label="Primary">
+    <ul class="nav-list" role="list">
+      {
+        items.map((item) => (
+          <li>
+            <a href={`#${item.id}`} class="nav-link" data-nav>
+              <DynamicIcon name={item.icon} className="nav-link__icon" />
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="side-nav__footer">
+    <SocialLinks items={socials} />
+    <p class="side-nav__copyright">© {year} {siteName}</p>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById("menu-toggle") as HTMLButtonElement;
+  const panel = document.getElementById("site-nav") as HTMLElement;
+  const scrim = document.getElementById("nav-scrim") as HTMLElement;
+  const main = document.getElementById("main");
+  const desktop = window.matchMedia("(min-width: 992px)");
+
+  // ---- Drawer (mobile) ----
+  const setOpen = (open: boolean, restoreFocus = false) => {
+    panel.classList.toggle("is-open", open);
+    scrim.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    // While the drawer is open, the page behind it can't be tabbed into.
+    if (main) main.inert = open && !desktop.matches;
+
+    if (open) panel.querySelector<HTMLElement>("a")?.focus();
+    else if (restoreFocus) toggle.focus();
+  };
+
+  toggle.addEventListener("click", () =>
+    setOpen(toggle.getAttribute("aria-expanded") !== "true")
+  );
+  scrim.addEventListener("click", () => setOpen(false, true));
+  panel
+    .querySelectorAll("a")
+    .forEach((a) => a.addEventListener("click", () => setOpen(false)));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+      setOpen(false, true);
+    }
+  });
+
+  desktop.addEventListener("change", () => setOpen(false));
+
+  // ---- Scroll-spy ----
+  const links = [...panel.querySelectorAll<HTMLAnchorElement>("a[data-nav]")];
+  const sections = links
+    .map((a) => ({ a, el: document.getElementById(a.hash.slice(1)) }))
+    .filter(
+      (s): s is { a: HTMLAnchorElement; el: HTMLElement } => s.el !== null
+    );
+
+  let current: HTMLAnchorElement | null = null;
+  let ticking = false;
+
+  const setActive = (a: HTMLAnchorElement | null) => {
+    if (a === current) return;
+    current?.removeAttribute("aria-current");
+    a?.setAttribute("aria-current", "location");
+    current = a;
+  };
+
+  const update = () => {
+    ticking = false;
+    if (!sections.length) return;
+
+    const line = window.innerHeight * 0.4;
+    const atBottom =
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 2;
+
+    // Last section whose top has crossed the line; at the very bottom, always the last one
+    // (a short final section may never reach the line).
+    let active = sections[0];
+    for (const s of sections) {
+      if (s.el.getBoundingClientRect().top <= line) active = s;
+    }
+    if (atBottom) active = sections[sections.length - 1];
+
+    setActive(active.a);
+  };
+
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  update();
+</script>

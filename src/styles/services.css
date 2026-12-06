@@ -1,0 +1,161 @@
+/* (Services section: tier cards and the add-on strip) */
+
+.services-intro {
+  margin: 0 0 1.5rem;
+  color: var(--text-secondary);
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2rem 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.services-grid > li {
+  display: flex;
+}
+
+.service-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.service-card.is-popular {
+  border-color: var(--accent-rail);
+}
+
+/* The flag sits on the card's top edge; the card clips its contents, so it lives on the li instead */
+.services-grid {
+  padding-top: 0.9rem;
+}
+
+.services-grid > li {
+  position: relative;
+}
+
+.service-flag {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  margin: 0;
+  padding: 0.3rem 1rem;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.service-card__title,
+.service-addon__title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--primary-display);
+}
+
+.service-card__summary {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* "none" would drop list semantics in Safari, so the role stays and the marker is drawn by hand */
+.service-card__list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-primary);
+}
+
+.service-card__list li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.service-card__list li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.45em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent-rail);
+}
+
+.service-card__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--glass-border);
+}
+
+.service-card__price {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.service-card__price strong {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--primary-display);
+}
+
+/* ---------- Add-on strip ---------- */
+.service-addon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin: 0;
+}
+
+.service-addon__text {
+  flex: 1 1 22rem;
+}
+
+.service-addon__label {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.service-addon__title {
+  font-size: 1.2rem;
+}
+
+.service-addon__summary {
+  margin: 0.4rem 0 0;
+  color: var(--text-secondary);
+}
+
+@media (forced-colors: active) {
+  .service-card.is-popular {
+    outline: 2px solid Highlight;
+  }
+
+  .service-card__list li::before {
+    background: CanvasText;
+  }
+}

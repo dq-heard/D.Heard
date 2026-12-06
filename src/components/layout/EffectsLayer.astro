@@ -1,0 +1,13 @@
+---
+// Every site-wide canvas island in one place. All client:only: they need window/canvas, and
+// they're decorative, so nothing here needs to be in the server-rendered HTML.
+import AmbientCanvas from "@/components/effects/AmbientCanvas";
+import InteractionCanvas from "@/components/effects/InteractionCanvas";
+import TouchCanvas from "@/components/effects/TouchCanvas";
+import ThemeTransitionOverlay from "@/components/effects/ThemeTransitionOverlay";
+---
+
+<AmbientCanvas client:only="react" />
+<InteractionCanvas client:only="react" />
+<TouchCanvas client:only="react" />
+<ThemeTransitionOverlay client:only="react" />
