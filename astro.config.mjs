@@ -11,7 +11,7 @@ const { PUBLIC_SANITY_PROJECT_ID, PUBLIC_SANITY_DATASET } = loadEnv(
 );
 
 export default defineConfig({
-  site: "https://dqheard.com", // needed for canonicals and the sitemap
+  site: "https://www.dqheard.com", // needed for canonicals and the sitemap
   build: { inlineStylesheets: "always" },
   integrations: [
     sanity({

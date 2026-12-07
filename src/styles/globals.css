@@ -252,6 +252,11 @@ button {
   transform: translateY(0);
 }
 
+.skip-link:hover,
+.skip-link:focus-visible {
+  color: #0e1114; /* about 7.5:1 on #ff8200 */
+}
+
 /* Layout */
 .container {
   max-width: 1200px;
@@ -441,7 +446,7 @@ button {
 
 .glass-card.tilted::after,
 .glass-inner-card.tilted::after {
-  opacity: 0.12;
+  opacity: 0.2;
 }
 
 /* Section fog: only when scripting is on, so content is never stuck blurred without JS */

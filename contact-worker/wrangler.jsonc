@@ -3,8 +3,9 @@
   "name": "contact-form",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  "triggers": { "crons": ["0 9 * * 1"] },
   "vars": {
-    "ALLOWED_ORIGINS": "https://dqheard.com,https://portfolio.dq-heard.workers.dev,http://localhost:4321",
+    "ALLOWED_ORIGINS": "https://www.dqheard.com,https://portfolio.dq-heard.workers.dev,http://localhost:4321",
     "TO_EMAIL": "dqheard.dev@gmail.com",
     "FROM_EMAIL": "Portfolio Contact <contact@dqheard.com>",
   },

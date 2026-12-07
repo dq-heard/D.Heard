@@ -170,13 +170,13 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
               <div class="form-field">
                 <label for="contact-service">Service (Optional)</label>
                 <select id="contact-service" name="service">
-                  <option value="">Not sure yet</option>
+                  <option value="">Not Sure</option>
                   {
                     services.map((s: any) => (
                       <option value={s.slug}>{s.title}</option>
                     ))
                   }
-                  <option value="other">Something else</option>
+                  <option value="other">Something Else</option>
                 </select>
               </div>
             </div>

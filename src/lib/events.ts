@@ -4,10 +4,9 @@ export type Point = { x: number; y: number };
 
 export interface SiteEvents {
   "particles:burst": Point & {
-    source?: "click" | "tap" | "avatar";
+    source?: "click" | "tap" | "avatar" | "hold";
     quantity?: number;
   };
-  "touch:hold": Point & { phase: "start" | "move" | "end" };
   "avatar:impact": Point;
   "theme:toggle": Point & { to: "light" | "dark" }; // request: toggle -> overlay
   "theme:changed": { to: "light" | "dark" }; // the swap actually happened

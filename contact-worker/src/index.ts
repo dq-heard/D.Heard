@@ -3,6 +3,7 @@
 interface Env {
   RESEND_API_KEY: string; // secret
   TURNSTILE_SECRET_KEY: string; // secret
+  DEPLOY_HOOK: string;
   TO_EMAIL: string;
   FROM_EMAIL: string; // must be on a domain verified in Resend
   ALLOWED_ORIGINS: string; // comma-separated
@@ -126,5 +127,8 @@ export default {
     }
 
     return reply({ ok: true });
+  },
+  async scheduled(_event: unknown, env: Env) {
+    await fetch(env.DEPLOY_HOOK, { method: "POST" });
   },
 };
