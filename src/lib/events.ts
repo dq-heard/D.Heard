@@ -4,7 +4,7 @@ export type Point = { x: number; y: number };
 
 export interface SiteEvents {
   "particles:burst": Point & {
-    source?: "click" | "tap" | "avatar" | "hold";
+    source?: "click" | "avatar" | "hold";
     quantity?: number;
   };
   "avatar:impact": Point;

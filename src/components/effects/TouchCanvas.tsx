@@ -7,7 +7,7 @@ import {
   getParticleColors,
   TOUCH_PARTICLE_CONFIG,
 } from "@/utils/particles";
-import { hasFinePointer } from "@/lib/events";
+import { hasFinePointer, on } from "@/lib/events";
 
 const TouchCanvas = () => {
   const { canvasRef, ctxRef } = useCanvas("viewport");
@@ -47,80 +47,23 @@ const TouchCanvas = () => {
       );
     };
 
-    let lastTouchBurst = 0;
-    const touchCooldown = 50;
-
-    let touchX = 0;
-    let touchY = 0;
-
-    let isTouchSpraying = false;
-    let touchStartTime = 0;
-
-    const handleTouchStart = (e: TouchEvent) => {
-      // Controls like the theme toggle opt out, same as click bursts.
-      if (e.target instanceof Element && e.target.closest("[data-no-burst]"))
-        return;
-
-      const touch = e.touches[0];
-      touchX = touch.clientX;
-      touchY = touch.clientY;
-      touchStartTime = performance.now();
-      isTouchSpraying = true;
-
-      randomizeParticles(touchX, touchY, 25, 40);
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      const touch = e.touches[0];
-      touchX = touch.clientX;
-      touchY = touch.clientY;
-    };
-
-    const handleTouchEnd = () => {
-      isTouchSpraying = false;
-      touchStartTime = 0;
-    };
+    const offBurst = on("particles:burst", (d) => {
+      randomizeParticles(d.x, d.y, d.quantity ?? amount, 40);
+    });
 
     let animationId = 0;
 
     const animate = () => {
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-      if (isTouchSpraying) {
-        const now = performance.now();
-
-        if (now - lastTouchBurst >= touchCooldown) {
-          // Holding longer grows the spray.
-          const held = now - touchStartTime;
-          const multiplier = Math.min(0.4 + held / 1200, 1.8);
-          const spread = Math.min(40 + held / 25, 130);
-
-          randomizeParticles(
-            touchX,
-            touchY,
-            Math.floor(amount * multiplier),
-            spread
-          );
-          lastTouchBurst = now;
-        }
-      }
-
       system.render(ctx);
       animationId = requestAnimationFrame(animate);
     };
 
-    window.addEventListener("touchstart", handleTouchStart, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: true });
-    window.addEventListener("touchend", handleTouchEnd);
-    window.addEventListener("touchcancel", handleTouchEnd);
-
     animate();
 
     return () => {
-      window.removeEventListener("touchstart", handleTouchStart);
-      window.removeEventListener("touchmove", handleTouchMove);
-      window.removeEventListener("touchend", handleTouchEnd);
-      window.removeEventListener("touchcancel", handleTouchEnd);
+      offBurst();
       cancelAnimationFrame(animationId);
       system.clear();
     };
